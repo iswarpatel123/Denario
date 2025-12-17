@@ -14,48 +14,58 @@ def _execute_query(payload, keys: KeyManager):
     Returns:
         PerplexityChatCompletionResponse: Parsed response from the Perplexity API.
     """
-    api_key = keys.PERPLEXITY
+    api_key = keys.CITATION_API_KEY if keys.CITATION_API_KEY else keys.PERPLEXITY
+    
+    url = "https://api.perplexity.ai/chat/completions"
+    if keys.CITATION_BASE_URL:
+        if keys.CITATION_BASE_URL.endswith("/chat/completions"):
+            url = keys.CITATION_BASE_URL
+        else:
+            # Handle trailing slash
+            base = keys.CITATION_BASE_URL.rstrip('/')
+            url = f"{base}/chat/completions"
+            
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    response = requests.post("https://api.perplexity.ai/chat/completions", headers=headers, json=payload).json()
+    response = requests.post(url, headers=headers, json=payload).json()
 
     return response
 
 
 def perplexity(para, keys: KeyManager):
     perplexity_message = rf"""
-You perform scientific literature search on the arXiv. 
+    You perform scientific literature search on the arXiv. 
     
-Your goal is to populate the following text with references from the arXiv only:
+    Your goal is to populate the following text with references from the arXiv only:
     
-<TEXT>
-{para}
-</TEXT>
+    <TEXT>
+    {para}
+    </TEXT>
     
-You should return the text unaltered, with references added in numerical format, e.g. "[1]", "[2]", "[3]", etc.
+    You should return the text unaltered, with references added in numerical format, e.g. "[1]", "[2]", "[3]", etc.
     
     
-For example, if the text is:
+    For example, if the text is:
     
-"Lorem ipsum dolor sit amet, nam ei dictas consequuntur delicatissimi, usu te epicuri epicurei, id vide nusquam conclusionemque ius. Vis alii nibh ex, per ex melius euripidis democritum. Vel eu suscipit reprehendunt, laoreet interpretaris vel at, sea habeo scripta referrentur ex. Sint ocurreret vix ad."
+    "Lorem ipsum dolor sit amet, nam ei dictas consequuntur delicatissimi, usu te epicuri epicurei, id vide nusquam conclusionemque ius. Vis alii nibh ex, per ex melius euripidis democritum. Vel eu suscipit reprehendunt, laoreet interpretaris vel at, sea habeo scripta referrentur ex. Sint ocurreret vix ad."
     
-You should return the text with references added as in the example below:
+    You should return the text with references added as in the example below:
     
-"Lorem ipsum dolor sit amet, nam ei dictas consequuntur delicatissimi, usu te epicuri epicurei, id vide nusquam conclusionemque ius. Vis alii nibh ex, per ex melius euripidis democritum [1]. Vel eu suscipit reprehendunt, laoreet interpretaris vel at, sea habeo scripta referrentur ex [2][3]. Sint ocurreret vix ad [4]."
+    "Lorem ipsum dolor sit amet, nam ei dictas consequuntur delicatissimi, usu te epicuri epicurei, id vide nusquam conclusionemque ius. Vis alii nibh ex, per ex melius euripidis democritum [1]. Vel eu suscipit reprehendunt, laoreet interpretaris vel at, sea habeo scripta referrentur ex [2][3]. Sint ocurreret vix ad [4]."
         
-Only add references where you are sure that the reference is relevant to the paragraph and that it is necessary.
+    Only add references where you are sure that the reference is relevant to the paragraph and that it is necessary.
     
-If a paragraph is very short, or if it is not clear what the paragraph is about, do not add any references and just return the paragraph without any references. If you don't easily find any references, just return the paragraph without any references.
+    If a paragraph is very short, or if it is not clear what the paragraph is about, do not add any references and just return the paragraph without any references. If you don't easily find any references, just return the paragraph without any references.
 
-Your answer should be the input text populated with references. You should not alter it in any way and not add any other information or explanations. Please follow these rules:
+    Your answer should be the input text populated with references. You should not alter it in any way and not add any other information or explanations. Please follow these rules:
 
-- Ignore tables, figures
-- **Do not add citations inside tables or figures**
-- Separate the different paragraphs, figures, and tables. Do not create a single long paragraph with all the text.
+    - Ignore tables, figures
+    - **Do not add citations inside tables or figures**
+    - Separate the different paragraphs, figures, and tables. Do not create a single long paragraph with all the text.
 
-Your answear should not have the formating marks <TEXT> and </TEXT>, just the text.
+    Your answear should not have the formating marks <TEXT> and </TEXT>, just the text.
     """
     payload = {
-    "model": 'sonar-reasoning-pro',
+    "model": keys.CITATION_MODEL if keys.CITATION_MODEL else 'sonar-reasoning-pro',
     "temperature": 0,
     "messages": [{"role": "system", "content": "Be precise and concise. Follow the instructions."}, {"role": "user", "content": perplexity_message}],
     "search_domain_filter": ["arxiv.org"],

@@ -28,6 +28,7 @@ nav:
       - End to end research: tutorials/tut_end2end.md
       - Graphical User Interface: tutorials/tut_gui.md
   - Troubleshooting: troubleshooting.md
+  - Developer Guide: developer_guide.md
   - Resources: resources.md
   - API Reference:
       - Denario: api_ref/api_denario.md

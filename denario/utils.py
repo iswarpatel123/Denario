@@ -24,7 +24,10 @@ def llm_parser(llm: LLM | str) -> LLM:
         try:
             llm = models[llm]
         except KeyError:
-            raise KeyError(f"LLM '{llm}' not available. Please select from: {list(models.keys())}")
+            # Fallback for custom models
+            # raise KeyError(f"LLM '{llm}' not available. Please select from: {list(models.keys())}")
+            print(f"LLM '{llm}' not found in presets. Using default configuration.")
+            llm = LLM(name=llm, max_output_tokens=4096, temperature=0.7)
     return llm
 
 def extract_file_paths(markdown_text):
