@@ -19,20 +19,29 @@ def preprocess_node(state: GraphState, config: RunnableConfig):
     """
 
     # set the LLM
-    if 'gemini' in state['llm']['model']:
+    target_key = state['keys'].PAPER_WRITING_API_KEY
+    target_base_url = state['keys'].PAPER_WRITING_BASE_URL
+    
+    if target_base_url:
+        state['llm']['llm'] = ChatOpenAI(model=state['llm']['model'],
+                                         temperature=state['llm']['temperature'],
+                                         openai_api_key=target_key if target_key else "empty",
+                                         openai_api_base=target_base_url)
+    
+    elif 'gemini' in state['llm']['model']:
         state['llm']['llm'] = ChatGoogleGenerativeAI(model=state['llm']['model'],
                                                 temperature=state['llm']['temperature'],
-                                                google_api_key=state["keys"].GEMINI)
+                                                google_api_key=target_key if target_key else state["keys"].GEMINI)
 
     elif any(key in state['llm']['model'] for key in ['gpt', 'o3']):
         state['llm']['llm'] = ChatOpenAI(model=state['llm']['model'],
                                          temperature=state['llm']['temperature'],
-                                         openai_api_key=state["keys"].OPENAI)
+                                         openai_api_key=target_key if target_key else state["keys"].OPENAI)
                     
     elif 'claude' in state['llm']['model']  or 'anthropic' in state['llm']['model'] :
         state['llm']['llm'] = ChatAnthropic(model=state['llm']['model'],
                                             temperature=state['llm']['temperature'],
-                                            anthropic_api_key=state["keys"].ANTHROPIC)
+                                            anthropic_api_key=target_key if target_key else state["keys"].ANTHROPIC)
     
     # set the tokens usage
     state['tokens'] = {'ti': 0, 'to': 0, 'i': 0, 'o': 0}

@@ -785,7 +785,22 @@ class Denario:
             dict: Dictionary mapping keywords to their URLs
         """
         
-        keywords = cmbagent.get_keywords(input_text, n_keywords = n_keywords, kw_type = kw_type, api_keys = self.keys)
+        # Prepare API keys
+        target_key = self.keys.CITATION_API_KEY
+        custom_keys = {}
+        
+        if target_key:
+             custom_keys["OPENAI"] = target_key
+             custom_keys["GEMINI"] = target_key
+             custom_keys["ANTHROPIC"] = target_key
+        else:
+             custom_keys["OPENAI"] = self.keys.OPENAI
+             custom_keys["GEMINI"] = self.keys.GEMINI
+             custom_keys["ANTHROPIC"] = self.keys.ANTHROPIC
+             
+        custom_keys["base_url"] = self.keys.CITATION_BASE_URL
+        
+        keywords = cmbagent.get_keywords(input_text, n_keywords = n_keywords, kw_type = kw_type, api_keys = custom_keys)
         self.research.keywords = keywords # type: ignore
         print('keywords: ', self.research.keywords)
 

@@ -79,6 +79,21 @@ class Experiment:
         print(f"Restart at step: {self.restart_at_step}")
         print(f"Hardware constraints: {self.hardware_constraints}")
 
+        # Prepare API keys
+        target_key = self.api_keys.ANALYSIS_API_KEY
+        custom_keys = {}
+        
+        if target_key:
+             custom_keys["OPENAI"] = target_key
+             custom_keys["GEMINI"] = target_key
+             custom_keys["ANTHROPIC"] = target_key
+        else:
+             custom_keys["OPENAI"] = self.api_keys.OPENAI
+             custom_keys["GEMINI"] = self.api_keys.GEMINI
+             custom_keys["ANTHROPIC"] = self.api_keys.ANTHROPIC
+             
+        custom_keys["base_url"] = self.api_keys.ANALYSIS_BASE_URL
+
         results = cmbagent.planning_and_control_context_carryover(data_description,
                             n_plan_reviews = 1,
                             max_n_attempts = self.max_n_attempts,
@@ -92,7 +107,7 @@ class Experiment:
                             researcher_instructions=self.researcher_append_instructions,
                             engineer_instructions=self.engineer_append_instructions,
                             work_dir = self.experiment_dir,
-                            api_keys = self.api_keys,
+                            api_keys = custom_keys,
                             restart_at_step = self.restart_at_step,
                             hardware_constraints = self.hardware_constraints,
                             default_llm_model = self.orchestration_model,

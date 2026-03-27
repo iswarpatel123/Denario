@@ -46,6 +46,21 @@ class Method:
             data_description: description of the data and tools to be used.
         """
 
+        # Prepare API keys
+        target_key = self.api_keys.METHODS_API_KEY
+        custom_keys = {}
+        
+        if target_key:
+             custom_keys["OPENAI"] = target_key
+             custom_keys["GEMINI"] = target_key
+             custom_keys["ANTHROPIC"] = target_key
+        else:
+             custom_keys["OPENAI"] = self.api_keys.OPENAI
+             custom_keys["GEMINI"] = self.api_keys.GEMINI
+             custom_keys["ANTHROPIC"] = self.api_keys.ANTHROPIC
+             
+        custom_keys["base_url"] = self.api_keys.METHODS_BASE_URL
+
         results = cmbagent.planning_and_control_context_carryover(data_description,
                               n_plan_reviews = 1,
                               max_n_attempts = 4,
@@ -56,7 +71,7 @@ class Method:
                               plan_instructions = self.planner_append_instructions,
                               researcher_instructions = self.researcher_append_instructions,
                               work_dir = self.method_dir,
-                              api_keys = self.api_keys,
+                              api_keys = custom_keys,
                               default_llm_model = self.orchestration_model,
                               default_formatter_model = self.formatter_model
                              )

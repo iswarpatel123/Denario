@@ -10,3 +10,9 @@ try:
 except PackageNotFoundError:
     # fallback for editable installs, local runs, etc.
     __version__ = "0.0.0"
+
+try:
+    from .monkeypatch import apply_patches
+    apply_patches()
+except ImportError:
+    pass
